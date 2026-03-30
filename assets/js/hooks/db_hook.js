@@ -1,7 +1,16 @@
 import db from '../db.js';
 
 const DbHook = {
-  mounted() {
+  async mounted() {
+    // Load settings immediately on mount and notify the server
+    try {
+      const settings = await db.settings.get('default');
+      this.pushEvent('db:settings_loaded', { settings: settings || null });
+    } catch (err) {
+      console.error('Initial settings load failed:', err);
+      this.pushEvent('db:settings_loaded', { settings: null });
+    }
+
     this.handleEvent('db:load_settings', async (_data) => {
       try {
         const settings = await db.settings.get('default');
@@ -42,15 +51,13 @@ const DbHook = {
 
     this.handleEvent('db:load_history', async (data) => {
       try {
-        let query = db.history.orderBy('timestamp').reverse();
-        const records = await query.toArray();
+        let records = await db.history.orderBy('timestamp').reverse().toArray();
 
-        let filtered = records;
-        if (data.tone) filtered = filtered.filter(r => r.tone === data.tone);
-        if (data.model) filtered = filtered.filter(r => r.model === data.model);
-        if (data.limit) filtered = filtered.slice(0, data.limit);
+        if (data.tone) records = records.filter(r => r.tone === data.tone);
+        if (data.model) records = records.filter(r => r.model === data.model);
+        if (data.limit) records = records.slice(0, data.limit);
 
-        this.pushEvent('db:history_loaded', { history: filtered });
+        this.pushEvent('db:history_loaded', { history: records });
       } catch (error) {
         console.error('Load history failed:', error);
         this.pushEvent('db:error', { message: error.message });
