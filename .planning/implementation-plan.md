@@ -165,11 +165,12 @@ Three sprints to deliver a fully functional Nihongo Checker with IndexedDB stora
 - `lib/nihongo_check_web/live/checker_live.ex` — state management
 
 ```
-[x] Add tone selector (3 buttons: Formal / Casual / Keigo)
+[x] Add tone selector (5 buttons: Email Keigo / Polite / Formal / Casual / Kansai)
 [x] Default selection: formal
 [x] Pass selected tone to grammar check handler
 [x] Highlight selected tone button
 ```
+> Note: Upgraded từ 3 tones (plan) lên 5 tones (email_keigo, polite, formal, casual, kansai) theo ai-integration.md.
 
 ---
 
@@ -207,10 +208,12 @@ Three sprints to deliver a fully functional Nihongo Checker with IndexedDB stora
 [x] Display records list (most recent first)
 [x] Each row: timestamp, input preview (truncated 80 chars), tone, model
 [x] Expandable row: show full corrections details
-[x] Filter UI: tone dropdown, model dropdown, date range (today/week/month)
+[x] Filter UI: tone filter (All / 5 tones) — fixed tone mismatch (keigo→email_keigo)
 [x] Apply filters client-side via JS / hook events
 [x] Show total record count
 [x] Show empty state when no records
+[x] Filter by model dropdown
+[x] Filter by date range (today/week/month)
 ```
 
 #### Task 12: Delete history (`feature/history-delete`)
@@ -277,10 +280,10 @@ Three sprints to deliver a fully functional Nihongo Checker with IndexedDB stora
 - Possibly add a JS diff utility
 
 ```
-[ ] Choose a lightweight diff approach (character or word level)
-[ ] Highlight changed words in corrected text vs original
-[ ] Style: additions in green, deletions in red/strikethrough
-[ ] Apply per-correction (each original → fixed pair)
+[x] Choose a lightweight diff approach (character level, LCS algorithm)
+[x] Highlight changed characters in corrected text vs original
+[x] Style: additions in green, deletions in red/strikethrough
+[x] Apply on full corrected text (DiffHook in assets/js/hooks/diff_hook.js)
 ```
 
 ---
@@ -294,10 +297,10 @@ Three sprints to deliver a fully functional Nihongo Checker with IndexedDB stora
 - Small JS snippet or hook event
 
 ```
-[ ] Add "Copy" button next to corrected text
-[ ] Use navigator.clipboard.writeText() on click
-[ ] Change button label to "Copied!" on success
-[ ] Reset back to "Copy" after 2 seconds
+[x] Add "Copy" button next to corrected text
+[x] Use navigator.clipboard.writeText() on click
+[x] Change button label to "Copied!" on success
+[x] Reset back to "Copy" after 2 seconds
 ```
 
 ---
@@ -311,13 +314,34 @@ Three sprints to deliver a fully functional Nihongo Checker with IndexedDB stora
 - `assets/css/app.css` (if custom CSS needed)
 
 ```
-[ ] Test at 375px width (iPhone SE baseline)
-[ ] Ensure textarea is full-width and touch-friendly
-[ ] Tone selector: stack vertically on mobile if needed
-[ ] Corrections list: readable on small screens
-[ ] History view: usable on mobile
-[ ] No horizontal overflow
-[ ] Verify on Safari iOS (IndexedDB behavior)
+[x] Test at 375px width (iPhone SE baseline)
+[x] Ensure textarea is full-width and touch-friendly
+[x] Tone selector: grid-cols-3 on mobile, grid-cols-5 on sm+
+[x] Corrections list: readable on small screens
+[x] History view: filter dùng flex-wrap, usable on mobile
+[x] No horizontal overflow
+[ ] Verify on Safari iOS (IndexedDB behavior) — manual test cần thiết
+```
+
+---
+
+### Phase 3.4 — Layout Redesign
+
+#### Task 18: Result Panel Floating Layout (`feature/result-panel-floating`)
+**Story:** (UI polish — không map trực tiếp vào user story hiện có)
+**Files to create/modify:**
+- `lib/nihongo_check_web/live/checker_live.html.heex` — restructure layout thành 2 cột, input trái / result phải
+- `assets/css/app.css` — styles cho floating panel nếu Tailwind utilities không đủ
+
+```
+[x] Dời textarea input và tone selector sang cột bên trái
+[x] Tạo floating panel bên phải hiển thị kết quả (corrected text + corrections list)
+[x] Panel bên phải chỉ hiện khi có result (ẩn khi chưa check)
+[x] Panel nổi: dùng sticky positioning, có shadow và border rõ ràng
+[x] Scroll độc lập: panel phải scroll riêng, không ảnh hưởng trang
+[x] Responsive: trên mobile (< lg) panel xếp dưới input thay vì floating
+[x] Giữ nguyên các button Copy, diff highlight trong panel mới
+[ ] Test layout ở các breakpoint: mobile 375px, tablet 768px, desktop 1280px
 ```
 
 ---

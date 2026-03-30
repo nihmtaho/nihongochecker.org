@@ -4,6 +4,7 @@ import {LiveSocket} from "phoenix_live_view"
 import topbar from "../vendor/topbar"
 import {migrateFromLocalStorage} from "./migration.js"
 import DbHook from "./hooks/db_hook.js"
+import DiffHook from "./hooks/diff_hook.js"
 
 // Run migration before anything else
 migrateFromLocalStorage();
@@ -12,7 +13,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: { DbHook },
+  hooks: { DbHook, DiffHook },
 })
 
 topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})

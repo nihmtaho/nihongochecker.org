@@ -271,7 +271,7 @@
       </div>
     </header>
 
-    <main class="container mx-auto max-w-2xl px-4 py-6">
+    <main class="container mx-auto max-w-6xl px-4 py-6">
 
       <%!-- Error alert --%>
       <%= if @error do %>
@@ -281,147 +281,173 @@
         </div>
       <% end %>
 
-      <div class="card bg-base-100 shadow">
-        <div class="card-body gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
-          <%!-- Tone Selector --%>
-          <div>
-            <label class="label py-0 mb-2">
-              <span class="label-text text-xs font-semibold uppercase tracking-wider">Writing Tone / 文体</span>
-            </label>
-            <div class="grid grid-cols-5 gap-1 mb-2">
-              <button phx-click="tone_change" phx-value-tone="email_keigo"
-                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "email_keigo", do: "btn-primary", else: "btn-outline"}"}>
-                <span>📧</span>
-                <span class="text-xs leading-tight">Email</span>
-                <span class="text-xs opacity-70 leading-tight">Keigo</span>
-              </button>
-              <button phx-click="tone_change" phx-value-tone="polite"
-                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "polite", do: "btn-primary", else: "btn-outline"}"}>
-                <span>🤝</span>
-                <span class="text-xs leading-tight">Polite</span>
-                <span class="text-xs opacity-70 leading-tight">致します</span>
-              </button>
-              <button phx-click="tone_change" phx-value-tone="formal"
-                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "formal", do: "btn-primary", else: "btn-outline"}"}>
-                <span>📋</span>
-                <span class="text-xs leading-tight">Formal</span>
-                <span class="text-xs opacity-70 leading-tight">〜ます</span>
-              </button>
-              <button phx-click="tone_change" phx-value-tone="casual"
-                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "casual", do: "btn-primary", else: "btn-outline"}"}>
-                <span>😊</span>
-                <span class="text-xs leading-tight">Casual</span>
-                <span class="text-xs opacity-70 leading-tight">〜だ</span>
-              </button>
-              <button phx-click="tone_change" phx-value-tone="kansai"
-                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "kansai", do: "btn-primary", else: "btn-outline"}"}>
-                <span>🎉</span>
-                <span class="text-xs leading-tight">Kansai</span>
-                <span class="text-xs opacity-70 leading-tight">〜やで</span>
-              </button>
+        <%!-- LEFT COLUMN: Tone selector + Input --%>
+        <div class="card bg-base-100 shadow">
+          <div class="card-body gap-4">
+
+            <%!-- Tone Selector --%>
+            <div>
+              <label class="label py-0 mb-2">
+                <span class="label-text text-xs font-semibold uppercase tracking-wider">Writing Tone / 文体</span>
+              </label>
+              <div class="grid grid-cols-3 sm:grid-cols-5 gap-1 mb-2">
+                <button phx-click="tone_change" phx-value-tone="email_keigo"
+                  class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "email_keigo", do: "btn-primary", else: "btn-outline"}"}>
+                  <span>📧</span>
+                  <span class="text-xs leading-tight">Email</span>
+                  <span class="text-xs opacity-70 leading-tight">Keigo</span>
+                </button>
+                <button phx-click="tone_change" phx-value-tone="polite"
+                  class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "polite", do: "btn-primary", else: "btn-outline"}"}>
+                  <span>🤝</span>
+                  <span class="text-xs leading-tight">Polite</span>
+                  <span class="text-xs opacity-70 leading-tight">致します</span>
+                </button>
+                <button phx-click="tone_change" phx-value-tone="formal"
+                  class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "formal", do: "btn-primary", else: "btn-outline"}"}>
+                  <span>📋</span>
+                  <span class="text-xs leading-tight">Formal</span>
+                  <span class="text-xs opacity-70 leading-tight">〜ます</span>
+                </button>
+                <button phx-click="tone_change" phx-value-tone="casual"
+                  class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "casual", do: "btn-primary", else: "btn-outline"}"}>
+                  <span>😊</span>
+                  <span class="text-xs leading-tight">Casual</span>
+                  <span class="text-xs opacity-70 leading-tight">〜だ</span>
+                </button>
+                <button phx-click="tone_change" phx-value-tone="kansai"
+                  class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "kansai", do: "btn-primary", else: "btn-outline"}"}>
+                  <span>🎉</span>
+                  <span class="text-xs leading-tight">Kansai</span>
+                  <span class="text-xs opacity-70 leading-tight">〜やで</span>
+                </button>
+              </div>
+              <%!-- Usage note for selected tone --%>
+              <div class="text-xs text-base-content/60 bg-base-200 rounded px-3 py-1.5">
+                <%= case @tone do %>
+                  <% "email_keigo" -> %>📧 <strong>Email Keigo</strong> — Dùng trong email công việc trang trọng, thư gửi khách hàng hoặc cấp trên. Mức độ kính ngữ cao nhất (〜申し上げます、〜いただきます).
+                  <% "polite" -> %>🤝 <strong>Polite</strong> — Hội thoại công sở, trả lời khách hàng qua điện thoại hoặc chat. Khiêm tốn ngữ lịch sự (〜致します、〜ております).
+                  <% "formal" -> %>📋 <strong>Formal</strong> — Giao tiếp lịch sự thông thường với người lạ hoặc môi trường trung lập (〜ます、〜です).
+                  <% "casual" -> %>😊 <strong>Casual</strong> — Nhắn tin bạn bè, đồng nghiệp thân quen. Không cần kính ngữ (〜だ、〜じゃん).
+                  <% "kansai" -> %>🎉 <strong>Kansai</strong> — Phương ngữ Osaka/Kyoto, giao tiếp thân mật vùng Kansai (〜やで、〜やねん、〜ちゃう).
+                  <% _ -> %>&nbsp;
+                <% end %>
+              </div>
             </div>
-            <%!-- Usage note for selected tone --%>
-            <div class="text-xs text-base-content/60 bg-base-200 rounded px-3 py-1.5">
-              <%= case @tone do %>
-                <% "email_keigo" -> %>📧 <strong>Email Keigo</strong> — Dùng trong email công việc trang trọng, thư gửi khách hàng hoặc cấp trên. Mức độ kính ngữ cao nhất (〜申し上げます、〜いただきます).
-                <% "polite" -> %>🤝 <strong>Polite</strong> — Hội thoại công sở, trả lời khách hàng qua điện thoại hoặc chat. Khiêm tốn ngữ lịch sự (〜致します、〜ております).
-                <% "formal" -> %>📋 <strong>Formal</strong> — Giao tiếp lịch sự thông thường với người lạ hoặc môi trường trung lập (〜ます、〜です).
-                <% "casual" -> %>😊 <strong>Casual</strong> — Nhắn tin bạn bè, đồng nghiệp thân quen. Không cần kính ngữ (〜だ、〜じゃん).
-                <% "kansai" -> %>🎉 <strong>Kansai</strong> — Phương ngữ Osaka/Kyoto, giao tiếp thân mật vùng Kansai (〜やで、〜やねん、〜ちゃう).
-                <% _ -> %>&nbsp;
-              <% end %>
+
+            <%!-- Input form --%>
+            <.form for={%{}} phx-submit="check">
+              <div class="form-control mb-3">
+                <textarea
+                  name="input"
+                  rows="6"
+                  placeholder="ここに日本語を入力してください…"
+                  class="textarea textarea-bordered text-base leading-relaxed resize-y w-full"
+                  disabled={@checking}
+                >{@input}</textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary w-full"
+                disabled={@checking}
+              >
+                <%= if @checking do %>
+                  <span class="loading loading-spinner"></span> Fixing…
+                <% else %>
+                  Fix it ✦
+                <% end %>
+              </button>
+            </.form>
+
+          </div>
+        </div>
+
+        <%!-- RIGHT COLUMN: Result floating panel --%>
+        <%= if @checking do %>
+          <div class="card bg-base-100 shadow border border-base-300 lg:sticky lg:top-6">
+            <div class="card-body items-center justify-center min-h-48 gap-3 text-center">
+              <span class="loading loading-spinner loading-lg text-primary"></span>
+              <p class="text-sm text-base-content/50">Đang phân tích…</p>
             </div>
           </div>
+        <% else %>
+        <%= if @result do %>
+          <div class="card bg-base-100 shadow border border-base-300 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+            <div class="card-body gap-4">
 
-          <%!-- Input form --%>
-          <.form for={%{}} phx-submit="check">
-            <div class="form-control mb-3">
-              <textarea
-                name="input"
-                rows="5"
-                placeholder="ここに日本語を入力してください…"
-                class="textarea textarea-bordered text-base leading-relaxed resize-y w-full"
-                disabled={@checking}
-              >{@input}</textarea>
-            </div>
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-sm">Results / 結果</span>
+                <span class="badge badge-sm badge-outline">{@tone}</span>
+              </div>
 
-            <button
-              type="submit"
-              class="btn btn-primary w-full"
-              disabled={@checking}
-            >
-              <%= if @checking do %>
-                <span class="loading loading-spinner"></span> Checking…
+              <%= if @result.no_errors do %>
+                <div class="alert alert-success">
+                  <span>✓ No errors found! Your Japanese looks great.</span>
+                </div>
               <% else %>
-                Fix it ✦
-              <% end %>
-            </button>
-          </.form>
+                <%!-- Corrected text --%>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-semibold">Corrected text</span>
+                    <button
+                      id="copy-btn"
+                      onclick={"navigator.clipboard.writeText(#{Jason.encode!(@result.corrected)}).then(()=>{ let b=document.getElementById('copy-btn'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',2000) })"}
+                      class="btn btn-ghost btn-xs"
+                    >Copy</button>
+                  </div>
+                  <div
+                    id="diff-result"
+                    phx-hook="DiffHook"
+                    data-original={@input}
+                    data-corrected={@result.corrected}
+                    class="bg-success/10 border border-success/30 rounded-lg p-3 text-base leading-relaxed"
+                  ></div>
+                </div>
 
-          <%!-- In-progress panel --%>
-          <%= if @checking do %>
-            <div class="alert bg-base-200 border border-base-300">
-              <span class="loading loading-spinner loading-sm text-primary"></span>
-              <div class="flex-1 min-w-0">
-                <p class="text-xs text-base-content/50 mb-0.5">Đang kiểm tra…</p>
-                <p class="text-sm font-medium truncate">{@input}</p>
+                <%!-- Corrections list --%>
+                <div>
+                  <span class="text-sm font-semibold">Corrections ({length(@result.corrections)})</span>
+                  <div class="mt-2 space-y-3">
+                    <%= for correction <- @result.corrections do %>
+                      <div class="border border-base-300 rounded-lg p-3">
+                        <div class="mb-2">
+                          <span class={"badge badge-sm #{correction_badge_class(correction["type"])}"}>{correction["type"]}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-sm mb-2">
+                          <div>
+                            <span class="text-xs text-base-content/50">Before</span>
+                            <p class="bg-error/10 rounded px-2 py-1 line-through text-error mt-1">{correction["original"]}</p>
+                          </div>
+                          <div>
+                            <span class="text-xs text-base-content/50">After</span>
+                            <p class="bg-success/10 rounded px-2 py-1 text-success mt-1">{correction["fixed"]}</p>
+                          </div>
+                        </div>
+                        <p class="text-sm text-base-content/70 italic">{correction["reason"]}</p>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+
+            </div>
+          </div>
+        <% else %>
+          <div class="hidden lg:flex card bg-base-100 shadow border border-dashed border-base-300 lg:sticky lg:top-6">
+            <div class="card-body items-center justify-center min-h-64 gap-4 text-center">
+              <div class="text-4xl opacity-20">✦</div>
+              <div>
+                <p class="text-sm font-medium text-base-content/40">Kết quả sẽ hiển thị ở đây</p>
+                <p class="text-xs text-base-content/30 mt-1">Nhập văn bản và nhấn Fix it</p>
               </div>
             </div>
-          <% end %>
+          </div>
+        <% end %>
+        <% end %>
 
-          <%!-- Results --%>
-          <%= if @result do %>
-            <div class="divider my-2">Results / 結果</div>
-
-            <%= if @result.no_errors do %>
-              <div class="alert alert-success">
-                <span>✓ No errors found! Your Japanese looks great.</span>
-              </div>
-            <% else %>
-              <%!-- Corrected text --%>
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-sm font-semibold">Corrected text</span>
-                  <button
-                    id="copy-btn"
-                    onclick={"navigator.clipboard.writeText(#{Jason.encode!(@result.corrected)}).then(()=>{ let b=document.getElementById('copy-btn'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',2000) })"}
-                    class="btn btn-ghost btn-xs"
-                  >Copy</button>
-                </div>
-                <div class="bg-success/10 border border-success/30 rounded-lg p-3 text-base leading-relaxed">
-                  {@result.corrected}
-                </div>
-              </div>
-
-              <%!-- Corrections list --%>
-              <div>
-                <span class="text-sm font-semibold">Corrections ({length(@result.corrections)})</span>
-                <div class="mt-2 space-y-3">
-                  <%= for correction <- @result.corrections do %>
-                    <div class="border border-base-300 rounded-lg p-3">
-                      <div class="mb-2">
-                        <span class={"badge badge-sm #{correction_badge_class(correction["type"])}"}>{correction["type"]}</span>
-                      </div>
-                      <div class="grid grid-cols-2 gap-2 text-sm mb-2">
-                        <div>
-                          <span class="text-xs text-base-content/50">Before</span>
-                          <p class="bg-error/10 rounded px-2 py-1 line-through text-error mt-1">{correction["original"]}</p>
-                        </div>
-                        <div>
-                          <span class="text-xs text-base-content/50">After</span>
-                          <p class="bg-success/10 rounded px-2 py-1 text-success mt-1">{correction["fixed"]}</p>
-                        </div>
-                      </div>
-                      <p class="text-sm text-base-content/70 italic">{correction["reason"]}</p>
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-          <% end %>
-
-        </div>
       </div>
     </main>
   <% end %>
