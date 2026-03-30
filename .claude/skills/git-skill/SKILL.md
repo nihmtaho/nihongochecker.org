@@ -85,6 +85,11 @@ git push origin v1.3.0
 | `perf` | `perf(db): optimize query` | Performance |
 | `ci` | `ci(github): update branch policy` | CI/CD |
 
+## Hard Rules — Never Violate
+
+- ❌ **NEVER set commit author or co-author to an AI model** — all commits must be authored by a real human. Do not add `Co-Authored-By: Claude` or any AI model name to commits.
+- ❌ **NEVER delete `main`, `develop`, or any `release/**` branch** — these are protected branches. Deleting them is irreversible and will destroy project history.
+
 ## Rules Checklist
 
 Before committing or pushing:
@@ -96,6 +101,8 @@ Before committing or pushing:
 - ✅ PR title mirrors commit convention
 - ✅ PR includes description, test plan, related issues
 - ✅ Hotfixes create 2 PRs (main + develop), then tag release
+- ✅ Commit author is a real human — no AI model names in author or co-author fields
+- ✅ Protected branches (`main`, `develop`, `release/**`) are never deleted
 
 ## Helper Script
 

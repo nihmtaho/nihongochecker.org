@@ -126,6 +126,15 @@ Rules:
 
 ---
 
+## Commit Author Rules
+
+- ❌ **NEVER set the commit author to an AI model** (e.g., Claude, GPT, Gemini, or any AI assistant name).
+- ❌ **NEVER add `Co-Authored-By:` trailers with AI model names** in commit footers.
+- ✅ **All commits must be authored by a real human** using their real name and email.
+- If an AI assistant helped write code, that is acceptable — but the human doing the commit is the author, not the AI.
+
+---
+
 ## Commit Message Convention
 
 Follow the **Conventional Commits** specification:
@@ -195,8 +204,16 @@ Rules:
 
 | Branch | Rules |
 |---|---|
-| `main` | No direct push. Requires PR + approval + passing CI. |
-| `develop` | No direct push. Requires PR + approval + passing CI. |
+| `main` | No direct push. Requires PR + approval + passing CI. **Never delete.** |
+| `develop` | No direct push. Requires PR + approval + passing CI. **Never delete.** |
+| `release/**` | No direct push to finalized releases. **Never delete.** |
+
+### Branch Deletion Rules
+
+- ❌ **NEVER delete `main`** — this is the production branch; deleting it destroys the entire release history.
+- ❌ **NEVER delete `develop`** — this is the integration branch; deleting it destroys all in-progress work.
+- ❌ **NEVER delete `release/**` branches** — these are tagged release snapshots; they exist for traceability.
+- ✅ **Only delete** `feature/**`, `bugfix/**`, and `hotfix/**` branches — and only after they have been fully merged.
 
 ---
 

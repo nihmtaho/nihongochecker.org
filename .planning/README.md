@@ -13,8 +13,8 @@ This folder contains all planning documents for Nihongo Checker v1.3.
 
 | Sprint | Theme | Status |
 |---|---|---|
-| Sprint 1 | Core Foundation (P0) | `[ ]` not started |
-| Sprint 2 | History & Features (P1) | `[ ]` not started |
+| Sprint 1 | Core Foundation (P0) | `[x]` not started |
+| Sprint 2 | History & Features (P1) | `[x]` not started |
 | Sprint 3 | Polish & Mobile (P2) | `[ ]` not started |
 
 ## How to Use

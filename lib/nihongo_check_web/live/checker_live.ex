@@ -23,7 +23,9 @@ defmodule NihongoCheckWeb.CheckerLive do
      |> assign(:input, "")
      |> assign(:checking, false)
      |> assign(:result, nil)
-     |> assign(:error, nil)}
+     |> assign(:error, nil)
+     |> assign(:available_models, [])
+     |> assign(:save_status, nil)}
   end
 
   # ── IndexedDB bridge events ──────────────────────────────────────────────────
@@ -42,6 +44,10 @@ defmodule NihongoCheckWeb.CheckerLive do
       "model_name" => settings["model_name"] || ""
     }
 
+    if settings["setup_complete"] do
+      send(self(), {:fetch_models, settings["ollama_url"] || @default_ollama_url})
+    end
+
     {:noreply,
      socket
      |> assign(:settings, settings)
@@ -50,7 +56,8 @@ defmodule NihongoCheckWeb.CheckerLive do
   end
 
   def handle_event("db:settings_saved", _params, socket) do
-    {:noreply, socket}
+    Process.send_after(self(), :clear_save_status, 3000)
+    {:noreply, assign(socket, :save_status, :ok)}
   end
 
   def handle_event("db:history_saved", _params, socket) do
@@ -62,7 +69,10 @@ defmodule NihongoCheckWeb.CheckerLive do
   end
 
   def handle_event("db:error", %{"message" => msg}, socket) do
-    {:noreply, assign(socket, :error, "Storage error: #{msg}")}
+    {:noreply,
+     socket
+     |> assign(:error, "Storage error: #{msg}")
+     |> assign(:save_status, :error)}
   end
 
   # ── Navigation ───────────────────────────────────────────────────────────────
@@ -128,6 +138,7 @@ defmodule NihongoCheckWeb.CheckerLive do
          socket
          |> assign(:testing_connection, false)
          |> assign(:connection_status, {:ok, models})
+         |> assign(:available_models, models)
          |> assign(:settings, updated_settings)
          |> assign(:settings_form, %{"ollama_url" => url, "model_name" => model})
          |> push_event("db:save_settings", payload)}
@@ -144,6 +155,23 @@ defmodule NihongoCheckWeb.CheckerLive do
     {:noreply, assign(socket, :view, "checker")}
   end
 
+  def handle_event("select_model", %{"model" => model}, socket) do
+    updated_settings = Map.put(socket.assigns.settings || %{}, "model_name", model)
+
+    payload = %{
+      "ollama_url" => updated_settings["ollama_url"] || @default_ollama_url,
+      "model_name" => model,
+      "setup_complete" => updated_settings["setup_complete"] || false,
+      "last_tested" => updated_settings["last_tested"]
+    }
+
+    {:noreply,
+     socket
+     |> assign(:settings, updated_settings)
+     |> assign(:settings_form, Map.put(socket.assigns.settings_form, "model_name", model))
+     |> push_event("db:save_settings", payload)}
+  end
+
   def handle_event("ram_change", %{"ram_gb" => ram_str}, socket) do
     suggestion =
       case Integer.parse(String.trim(ram_str)) do
@@ -158,7 +186,9 @@ defmodule NihongoCheckWeb.CheckerLive do
 
   # ── Grammar check ─────────────────────────────────────────────────────────────
 
-  def handle_event("tone_change", %{"tone" => tone}, socket) when tone in ["formal", "casual", "keigo"] do
+  @valid_tones ~w(email_keigo polite formal casual kansai)
+
+  def handle_event("tone_change", %{"tone" => tone}, socket) when tone in @valid_tones do
     {:noreply, assign(socket, :tone, tone)}
   end
 
@@ -186,6 +216,17 @@ defmodule NihongoCheckWeb.CheckerLive do
   # ── Internal messages ─────────────────────────────────────────────────────────
 
   @impl true
+  def handle_info(:clear_save_status, socket) do
+    {:noreply, assign(socket, :save_status, nil)}
+  end
+
+  def handle_info({:fetch_models, url}, socket) do
+    case Ollama.test_connection(url) do
+      {:ok, models} -> {:noreply, assign(socket, :available_models, models)}
+      {:error, _} -> {:noreply, socket}
+    end
+  end
+
   def handle_info({:do_check, input}, socket) do
     settings = socket.assigns.settings
     url = settings["ollama_url"] || @default_ollama_url
@@ -224,4 +265,58 @@ defmodule NihongoCheckWeb.CheckerLive do
   def correction_badge_class("word_choice"), do: "badge-info"
   def correction_badge_class("kanji"), do: "badge-secondary"
   def correction_badge_class(_), do: "badge-neutral"
+
+  # Returns a short tooltip string describing the model's Japanese accuracy,
+  # response language, and any notable characteristics.
+  def model_tooltip(model) do
+    cond do
+      model == "gemma3:1b" ->
+        "Gemma 3 1B · JP cơ bản · Trả lời tiếng Anh · Rất nhanh, nhẹ nhất"
+
+      String.starts_with?(model, "gemma3") ->
+        "Gemma 3 · JP cơ bản · Trả lời tiếng Anh · Nhanh, nhẹ"
+
+      model == "qwen3.5:2b" ->
+        "Qwen 3.5 2B · JP khá · Hỗ trợ tiếng Việt · Cực nhẹ"
+
+      model == "qwen3.5:9b" ->
+        "Qwen 3.5 9B · JP tốt · Hỗ trợ tiếng Việt · Cân bằng tốc độ/chất lượng"
+
+      String.starts_with?(model, "qwen3.5") ->
+        "Qwen 3.5 · JP tốt · Hỗ trợ tiếng Việt · Alibaba"
+
+      model == "qwen3-coder:480b-cloud" ->
+        "Qwen3 Coder 480B (cloud) · JP xuất sắc · Đa ngôn ngữ · Cần internet"
+
+      String.starts_with?(model, "qwen3-coder") and String.contains?(model, "cloud") ->
+        "Qwen3 Coder (cloud) · JP rất tốt · Đa ngôn ngữ · Cần internet"
+
+      String.starts_with?(model, "qwen3-coder") ->
+        "Qwen3 Coder · JP ổn · Tối ưu cho code · Hỗ trợ tiếng Việt"
+
+      String.starts_with?(model, "qwen3") and String.contains?(model, "cloud") ->
+        "Qwen3 (cloud) · JP xuất sắc · Đa ngôn ngữ · Cần internet"
+
+      String.starts_with?(model, "qwen3") ->
+        "Qwen3 · JP tốt · Hỗ trợ tiếng Việt · Khuyến nghị"
+
+      String.starts_with?(model, "glm") and String.contains?(model, "cloud") ->
+        "GLM (cloud) · JP xuất sắc · Đa ngôn ngữ · Cần internet"
+
+      String.starts_with?(model, "kimi") and String.contains?(model, "cloud") ->
+        "Kimi (cloud) · JP rất tốt · Đa ngôn ngữ · Cần internet"
+
+      String.contains?(model, "cloud") ->
+        "Cloud model · JP rất tốt · Đa ngôn ngữ · Cần internet"
+
+      String.starts_with?(model, "mistral") ->
+        "Mistral · JP trung bình · Trả lời tiếng Anh · Nhanh"
+
+      String.starts_with?(model, "llama") ->
+        "Meta Llama · JP cơ bản · Tiếng Anh tốt hơn tiếng Nhật"
+
+      true ->
+        "JP accuracy phụ thuộc phiên bản · Kiểm tra trước khi dùng"
+    end
+  end
 end

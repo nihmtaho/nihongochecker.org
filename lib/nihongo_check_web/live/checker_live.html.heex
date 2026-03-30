@@ -113,6 +113,18 @@
     <div class="flex justify-center px-4 py-8">
       <div class="w-full max-w-lg">
 
+        <%!-- Save status toast --%>
+        <%= if @save_status == :ok do %>
+          <div role="alert" class="alert alert-success mb-4">
+            <span>✓ Đã lưu settings thành công!</span>
+          </div>
+        <% end %>
+        <%= if @save_status == :error do %>
+          <div role="alert" class="alert alert-error mb-4">
+            <span>✗ Lưu settings thất bại.</span>
+          </div>
+        <% end %>
+
         <%!-- Error --%>
         <%= if @error do %>
           <div role="alert" class="alert alert-error mb-4">
@@ -148,6 +160,18 @@
                   placeholder="e.g. qwen3:8b"
                   class="input input-bordered"
                 />
+                <%= if @available_models != [] do %>
+                  <div class="flex flex-wrap gap-1 mt-2">
+                    <%= for model <- @available_models do %>
+                      <button
+                        type="button"
+                        phx-click="select_model"
+                        phx-value-model={model}
+                        class={"btn btn-xs #{if @settings_form["model_name"] == model, do: "btn-primary", else: "btn-outline"}"}
+                      >{model}</button>
+                    <% end %>
+                  </div>
+                <% end %>
               </div>
 
               <%!-- RAM suggestion --%>
@@ -223,8 +247,27 @@
         <span class="text-lg font-bold text-primary">日本語チェッカー</span>
       </div>
       <div class="navbar-end gap-1">
+        <%= if @available_models != [] do %>
+          <div class="dropdown dropdown-end">
+            <div tabindex="0" role="button" class="btn btn-ghost btn-sm gap-1">
+              <span class="text-xs font-mono max-w-24 truncate">{@settings["model_name"] || "model"}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <ul tabindex="0" class="dropdown-content menu menu-sm bg-base-100 rounded-box z-50 shadow border border-base-300 min-w-max">
+              <%= for model <- @available_models do %>
+                <li class="tooltip tooltip-left before:max-w-xs before:text-xs before:whitespace-normal before:text-left" data-tip={model_tooltip(model)}>
+                  <button
+                    phx-click="select_model"
+                    phx-value-model={model}
+                    class={if @settings["model_name"] == model, do: "active", else: ""}
+                  >{model}</button>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
         <a href="/history" class="btn btn-ghost btn-sm">履歴</a>
-        <button phx-click="go_to_settings" class="btn btn-ghost btn-sm">⚙ Settings</button>
+        <button phx-click="go_to_settings" class="btn btn-ghost btn-sm">⚙</button>
       </div>
     </header>
 
@@ -246,22 +289,48 @@
             <label class="label py-0 mb-2">
               <span class="label-text text-xs font-semibold uppercase tracking-wider">Writing Tone / 文体</span>
             </label>
-            <div class="join w-full">
-              <button
-                phx-click="tone_change"
-                phx-value-tone="formal"
-                class={"btn btn-sm join-item flex-1 #{if @tone == "formal", do: "btn-primary", else: "btn-outline"}"}
-              >Formal 丁寧</button>
-              <button
-                phx-click="tone_change"
-                phx-value-tone="casual"
-                class={"btn btn-sm join-item flex-1 #{if @tone == "casual", do: "btn-primary", else: "btn-outline"}"}
-              >Casual 普通</button>
-              <button
-                phx-click="tone_change"
-                phx-value-tone="keigo"
-                class={"btn btn-sm join-item flex-1 #{if @tone == "keigo", do: "btn-primary", else: "btn-outline"}"}
-              >Keigo 敬語</button>
+            <div class="grid grid-cols-5 gap-1 mb-2">
+              <button phx-click="tone_change" phx-value-tone="email_keigo"
+                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "email_keigo", do: "btn-primary", else: "btn-outline"}"}>
+                <span>📧</span>
+                <span class="text-xs leading-tight">Email</span>
+                <span class="text-xs opacity-70 leading-tight">Keigo</span>
+              </button>
+              <button phx-click="tone_change" phx-value-tone="polite"
+                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "polite", do: "btn-primary", else: "btn-outline"}"}>
+                <span>🤝</span>
+                <span class="text-xs leading-tight">Polite</span>
+                <span class="text-xs opacity-70 leading-tight">致します</span>
+              </button>
+              <button phx-click="tone_change" phx-value-tone="formal"
+                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "formal", do: "btn-primary", else: "btn-outline"}"}>
+                <span>📋</span>
+                <span class="text-xs leading-tight">Formal</span>
+                <span class="text-xs opacity-70 leading-tight">〜ます</span>
+              </button>
+              <button phx-click="tone_change" phx-value-tone="casual"
+                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "casual", do: "btn-primary", else: "btn-outline"}"}>
+                <span>😊</span>
+                <span class="text-xs leading-tight">Casual</span>
+                <span class="text-xs opacity-70 leading-tight">〜だ</span>
+              </button>
+              <button phx-click="tone_change" phx-value-tone="kansai"
+                class={"btn btn-sm flex-col h-auto py-1.5 gap-0 #{if @tone == "kansai", do: "btn-primary", else: "btn-outline"}"}>
+                <span>🎉</span>
+                <span class="text-xs leading-tight">Kansai</span>
+                <span class="text-xs opacity-70 leading-tight">〜やで</span>
+              </button>
+            </div>
+            <%!-- Usage note for selected tone --%>
+            <div class="text-xs text-base-content/60 bg-base-200 rounded px-3 py-1.5">
+              <%= case @tone do %>
+                <% "email_keigo" -> %>📧 <strong>Email Keigo</strong> — Dùng trong email công việc trang trọng, thư gửi khách hàng hoặc cấp trên. Mức độ kính ngữ cao nhất (〜申し上げます、〜いただきます).
+                <% "polite" -> %>🤝 <strong>Polite</strong> — Hội thoại công sở, trả lời khách hàng qua điện thoại hoặc chat. Khiêm tốn ngữ lịch sự (〜致します、〜ております).
+                <% "formal" -> %>📋 <strong>Formal</strong> — Giao tiếp lịch sự thông thường với người lạ hoặc môi trường trung lập (〜ます、〜です).
+                <% "casual" -> %>😊 <strong>Casual</strong> — Nhắn tin bạn bè, đồng nghiệp thân quen. Không cần kính ngữ (〜だ、〜じゃん).
+                <% "kansai" -> %>🎉 <strong>Kansai</strong> — Phương ngữ Osaka/Kyoto, giao tiếp thân mật vùng Kansai (〜やで、〜やねん、〜ちゃう).
+                <% _ -> %>&nbsp;
+              <% end %>
             </div>
           </div>
 
@@ -285,10 +354,21 @@
               <%= if @checking do %>
                 <span class="loading loading-spinner"></span> Checking…
               <% else %>
-                Check Grammar 文法チェック →
+                Fix it ✦
               <% end %>
             </button>
           </.form>
+
+          <%!-- In-progress panel --%>
+          <%= if @checking do %>
+            <div class="alert bg-base-200 border border-base-300">
+              <span class="loading loading-spinner loading-sm text-primary"></span>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs text-base-content/50 mb-0.5">Đang kiểm tra…</p>
+                <p class="text-sm font-medium truncate">{@input}</p>
+              </div>
+            </div>
+          <% end %>
 
           <%!-- Results --%>
           <%= if @result do %>
