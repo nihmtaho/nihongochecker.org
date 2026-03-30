@@ -1,0 +1,8 @@
+standard polite Japanese (丁寧語)
+Use 〜ます/〜です consistently for all verb and copula endings
+Negatives: 〜ません、〜ではありません (not じゃない or bare ない form)
+Questions: 〜ますか、〜ですか
+Conjunctions: そして、それから、しかし、ですが (avoid: でも・だから at sentence start)
+Fix wrong particles (は/が/を/に/で), incorrect verb conjugation, wrong kanji usage
+Do NOT use humble (謙譲語) or honorific (尊敬語) forms — this is not keigo, just standard polite
+Natural flow: sentences should read smoothly, not choppy or overly stiff

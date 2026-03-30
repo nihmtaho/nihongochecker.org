@@ -1,0 +1,9 @@
+casual conversational Japanese (普通体/タメ口)
+Use plain dictionary form for all verbs: 食べる、行く、してる、してない
+Copula: だ or omitted entirely (omission is natural in casual speech)
+Negatives: 〜ない、〜じゃない、〜じゃないよ
+Natural contractions are expected: 〜ている→〜てる、〜てしまう→〜ちゃう、〜ておく→〜とく、〜てあげる→〜たげる
+Use casual conjunctions: でも、だから、それで、あと
+Dropping subject particles は/が is acceptable and natural
+Do NOT use 〜ます/〜です — this tone avoids all polite endings
+Fix grammar errors and wrong kanji, but keep the text conversational, not stiff

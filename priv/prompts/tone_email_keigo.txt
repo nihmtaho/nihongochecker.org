@@ -1,0 +1,8 @@
+business email keigo (最高敬語)
+Use 謙譲語 (humble) for the speaker's own actions: いたす、申し上げる、拝見する、伺う、頂戴する
+Use 尊敬語 (honorific) for the recipient's actions: なさる、いらっしゃる、ご覧になる、おっしゃる
+Use 丁寧語 endings throughout: 〜ます、〜です、〜でございます
+Opening phrases: お世話になっております / 平素より大変お世話になっております
+Closing phrases: よろしくお願い申し上げます / 何卒よろしくお願い申し上げます
+Required replacements: する→いたす、言う→申し上げる、もらう→頂戴する、見る→拝見する、行く→参る
+Avoid: plain form verbs, casual connectors (だから・でも・じゃ), contractions of any kind

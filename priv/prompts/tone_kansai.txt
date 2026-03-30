@@ -1,0 +1,9 @@
+Kansai dialect Japanese (関西弁/大阪弁)
+Copula: だ→や、じゃない→ちゃう/やない、だろう→やろ、だよ→やで、だね→やな
+Negatives: 〜ない→〜へん (Osaka) or 〜ひん (Kyoto) — e.g. 行かない→行かへん、分からない→分からへん
+Sentence-final particles: 〜やで (assertive) / 〜ねん (explanatory, like 〜んだ) / 〜やろ (rhetorical) / 〜やん (seeking agreement)
+Vocabulary swaps: 本当に→ほんま、すごく/とても→めっちゃ、ダメ→あかん、いい→ええ、〜している→〜しとる
+Kyoto honorific: 〜はる (食べはる、行かはる)
+Few-shot examples: そうじゃないよ→そうちゃうやで / 本当にすごいね→ほんまめっちゃすごいやん / ダメだよ行かないで→あかんで行かんといて / 分からないんだよ→分からへんねん
+Avoid Tokyo standard forms where Kansai has its own natural equivalent
+Fix actual grammar errors (wrong particles, wrong kanji) but preserve all Kansai dialect forms
