@@ -1,0 +1,196 @@
+name: Branch Policy
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  enforce-branch-policy:
+    name: Enforce Branch Naming & PR Target Policy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check branch name and PR target
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: |
+          echo "──────────────────────────────────────────────"
+          echo "  Head branch : $HEAD_BRANCH"
+          echo "  Base branch : $BASE_BRANCH"
+          echo "──────────────────────────────────────────────"
+
+          VALID=true
+          ERROR_MSG=""
+
+          # ── Allowed patterns ──────────────────────────────
+          FEATURE_RE="^feature\/[a-z0-9]([a-z0-9._\/-]*[a-z0-9])?$"
+          BUGFIX_RE="^bugfix\/[a-z0-9]([a-z0-9._\/-]*[a-z0-9])?$"
+          HOTFIX_RE="^hotfix\/[a-z0-9]([a-z0-9._\/-]*[a-z0-9])?$"
+          RELEASE_RE="^release\/[0-9]+\.[0-9]+\.[0-9]+$"
+
+          # ── Determine branch type ─────────────────────────
+          if [[ "$HEAD_BRANCH" =~ $FEATURE_RE ]]; then
+            BRANCH_TYPE="feature"
+          elif [[ "$HEAD_BRANCH" =~ $BUGFIX_RE ]]; then
+            BRANCH_TYPE="bugfix"
+          elif [[ "$HEAD_BRANCH" =~ $HOTFIX_RE ]]; then
+            BRANCH_TYPE="hotfix"
+          elif [[ "$HEAD_BRANCH" =~ $RELEASE_RE ]]; then
+            BRANCH_TYPE="release"
+          elif [[ "$HEAD_BRANCH" == "develop" ]]; then
+            # develop → main is allowed (e.g. initial setup or direct promote)
+            BRANCH_TYPE="develop"
+          else
+            VALID=false
+            ERROR_MSG="❌ Invalid branch name: '$HEAD_BRANCH'\n\n"
+            ERROR_MSG+="Branch names must follow the convention:\n"
+            ERROR_MSG+="  feature/<name>      (e.g. feature/user-authentication)\n"
+            ERROR_MSG+="  bugfix/<name>       (e.g. bugfix/fix-login-redirect)\n"
+            ERROR_MSG+="  hotfix/<name>       (e.g. hotfix/fix-api-timeout)\n"
+            ERROR_MSG+="  release/<version>   (e.g. release/1.3.0)\n\n"
+            ERROR_MSG+="Rules:\n"
+            ERROR_MSG+="  - Lowercase letters, numbers, hyphens only.\n"
+            ERROR_MSG+="  - No uppercase letters, underscores, or spaces.\n"
+            ERROR_MSG+="  - release branches must use SemVer (MAJOR.MINOR.PATCH)."
+          fi
+
+          # ── Enforce correct PR targets ────────────────────
+          if [[ "$VALID" == "true" ]]; then
+            case "$BRANCH_TYPE" in
+              feature|bugfix)
+                if [[ "$BASE_BRANCH" != "develop" ]]; then
+                  VALID=false
+                  ERROR_MSG="❌ Wrong PR target for '$BRANCH_TYPE' branch.\n\n"
+                  ERROR_MSG+="  Branch : $HEAD_BRANCH\n"
+                  ERROR_MSG+="  Target : $BASE_BRANCH  ← WRONG\n"
+                  ERROR_MSG+="  Expected target: develop\n\n"
+                  ERROR_MSG+="'$BRANCH_TYPE' branches must be merged into 'develop', not '$BASE_BRANCH'."
+                fi
+                ;;
+              hotfix)
+                if [[ "$BASE_BRANCH" != "main" && "$BASE_BRANCH" != "develop" ]]; then
+                  VALID=false
+                  ERROR_MSG="❌ Wrong PR target for 'hotfix' branch.\n\n"
+                  ERROR_MSG+="  Branch : $HEAD_BRANCH\n"
+                  ERROR_MSG+="  Target : $BASE_BRANCH  ← WRONG\n"
+                  ERROR_MSG+="  Allowed targets: main, develop\n\n"
+                  ERROR_MSG+="'hotfix' branches must be merged into 'main' AND 'develop'.\n"
+                  ERROR_MSG+="Please open separate PRs for each target."
+                fi
+                ;;
+              release)
+                if [[ "$BASE_BRANCH" != "main" && "$BASE_BRANCH" != "develop" ]]; then
+                  VALID=false
+                  ERROR_MSG="❌ Wrong PR target for 'release' branch.\n\n"
+                  ERROR_MSG+="  Branch : $HEAD_BRANCH\n"
+                  ERROR_MSG+="  Target : $BASE_BRANCH  ← WRONG\n"
+                  ERROR_MSG+="  Allowed targets: main, develop\n\n"
+                  ERROR_MSG+="'release' branches must be merged into 'main' AND 'develop'.\n"
+                  ERROR_MSG+="Please open separate PRs for each target."
+                fi
+                ;;
+              develop)
+                if [[ "$BASE_BRANCH" != "main" ]]; then
+                  VALID=false
+                  ERROR_MSG="❌ 'develop' can only be merged into 'main'.\n\n"
+                  ERROR_MSG+="  Target : $BASE_BRANCH  ← WRONG\n"
+                  ERROR_MSG+="  Expected target: main"
+                fi
+                ;;
+            esac
+          fi
+
+          # ── Result ────────────────────────────────────────
+          if [[ "$VALID" == "false" ]]; then
+            echo ""
+            echo -e "$ERROR_MSG"
+            echo ""
+            echo "──────────────────────────────────────────────"
+            echo "  See .claude/rules/git-workflow.md for the"
+            echo "  full branching strategy and naming rules."
+            echo "──────────────────────────────────────────────"
+            exit 1
+          fi
+
+          echo ""
+          echo "✔ Branch name '$HEAD_BRANCH' is valid."
+          echo "✔ PR target '$BASE_BRANCH' is correct for a '$BRANCH_TYPE' branch."
+          echo ""
+
+  enforce-commit-messages:
+    name: Enforce Conventional Commit Messages
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate commit messages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          echo "──────────────────────────────────────────────"
+          echo "  Validating commit messages in this PR..."
+          echo "──────────────────────────────────────────────"
+
+          # Conventional Commits pattern
+          # type(scope): summary  OR  type: summary
+          COMMIT_RE="^(feat|fix|docs|style|refactor|test|chore|perf|ci|revert|hotfix|build)(\([a-z0-9._-]+\))?: .{1,72}"
+
+          INVALID=()
+
+          while IFS= read -r line; do
+            # Skip empty lines and merge commit messages
+            [[ -z "$line" ]] && continue
+            [[ "$line" =~ ^Merge\ (branch|pull\ request) ]] && continue
+
+            if ! [[ "$line" =~ $COMMIT_RE ]]; then
+              INVALID+=("  ✖ $line")
+            fi
+          done < <(git log --format="%s" "$BASE_SHA".."$HEAD_SHA")
+
+          if [[ ${#INVALID[@]} -gt 0 ]]; then
+            echo ""
+            echo "❌ The following commit message(s) do not follow Conventional Commits:"
+            echo ""
+            for msg in "${INVALID[@]}"; do
+              echo "$msg"
+            done
+            echo ""
+            echo "Expected format:  type(scope): short summary"
+            echo ""
+            echo "Allowed types:"
+            echo "  feat      New feature"
+            echo "  fix       Bug fix"
+            echo "  hotfix    Critical production fix"
+            echo "  docs      Documentation only"
+            echo "  style     Formatting, whitespace"
+            echo "  refactor  Code restructure"
+            echo "  test      Tests"
+            echo "  chore     Tooling, deps, build"
+            echo "  perf      Performance improvement"
+            echo "  ci        CI/CD changes"
+            echo "  revert    Revert a commit"
+            echo "  build     Build system changes"
+            echo ""
+            echo "Examples:"
+            echo "  feat(grammar): add passive voice detection"
+            echo "  fix(kanji): handle null result on empty input"
+            echo "  chore(deps): upgrade next.js to 14.2.0"
+            echo ""
+            echo "──────────────────────────────────────────────"
+            echo "  See .claude/rules/git-workflow.md for full"
+            echo "  commit message conventions."
+            echo "──────────────────────────────────────────────"
+            exit 1
+          fi
+
+          echo ""
+          echo "✔ All commit messages follow the Conventional Commits convention."
+          echo ""

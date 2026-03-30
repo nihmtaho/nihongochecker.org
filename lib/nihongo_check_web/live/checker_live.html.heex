@@ -1,0 +1,283 @@
+<div id="db-hook" phx-hook="DbHook" phx-update="ignore" style="display:none"></div>
+
+<div class="min-h-screen bg-base-200">
+  <%!-- Header --%>
+  <header class="navbar bg-base-100 shadow-sm">
+    <div class="navbar-start">
+      <span class="text-xl font-bold text-primary">日本語チェッカー</span>
+      <span class="ml-2 text-sm text-base-content/60">Nihongo Checker</span>
+    </div>
+    <div class="navbar-end gap-2">
+      <a href="/history" class="btn btn-ghost btn-sm">
+        履歴 History
+      </a>
+      <button phx-click="toggle_settings" class="btn btn-ghost btn-sm">
+        ⚙️ Settings
+      </button>
+    </div>
+  </header>
+
+  <main class="container mx-auto max-w-3xl px-4 py-8">
+
+    <%!-- Error alert --%>
+    <%= if @error do %>
+      <div role="alert" class="alert alert-error mb-4">
+        <span>{@error}</span>
+        <button phx-click="dismiss_error" class="btn btn-sm btn-ghost">✕</button>
+      </div>
+    <% end %>
+
+    <%!-- Onboarding — shown when not set up --%>
+    <%= if is_nil(@settings) or not @settings["setup_complete"] do %>
+      <div class="card bg-base-100 shadow mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-lg">Welcome! Let's get you set up.</h2>
+          <p class="text-sm text-base-content/70 mb-4">
+            Nihongo Checker uses <strong>Ollama</strong> running on your local machine. Follow these steps to get started:
+          </p>
+
+          <ol class="steps steps-vertical w-full">
+            <li class="step step-primary">
+              <div class="text-left ml-4">
+                <p class="font-semibold">Install Ollama</p>
+                <p class="text-sm text-base-content/60">Download and install from <a href="https://ollama.ai" target="_blank" class="link link-primary">ollama.ai</a></p>
+              </div>
+            </li>
+            <li class="step step-primary">
+              <div class="text-left ml-4">
+                <p class="font-semibold">Pull a model</p>
+                <div class="mt-1">
+                  <%!-- RAM-based suggestion --%>
+                  <label class="text-xs text-base-content/60">Your RAM (GB):</label>
+                  <div class="flex gap-2 items-center mt-1">
+                    <input
+                      type="number"
+                      min="1"
+                      max="128"
+                      value={@ram_gb}
+                      phx-change="ram_change"
+                      name="ram_gb"
+                      placeholder="e.g. 8"
+                      class="input input-bordered input-sm w-24"
+                    />
+                    <%= if @model_suggestion do %>
+                      <span class="text-xs text-success">→ Recommended: <strong>{@model_suggestion.model}</strong></span>
+                    <% end %>
+                  </div>
+
+                  <div class="mockup-code mt-2 text-xs">
+                    <pre><code>{if @model_suggestion, do: @model_suggestion.command, else: "ollama pull qwen3:8b"}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li class="step">
+              <div class="text-left ml-4">
+                <p class="font-semibold">Configure & Test</p>
+                <p class="text-sm text-base-content/60">Open Settings above, enter your Ollama URL and model, then click "Test Connection".</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    <% end %>
+
+    <%!-- Settings Panel --%>
+    <%= if @show_settings do %>
+      <div class="card bg-base-100 shadow mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-lg">Ollama Settings</h2>
+
+          <.form for={%{}} as={:settings} phx-change="settings_change" phx-submit="save_settings">
+            <div class="form-control mb-3">
+              <label class="label"><span class="label-text">Ollama URL</span></label>
+              <input
+                type="text"
+                name="settings[ollama_url]"
+                value={@settings_form["ollama_url"]}
+                placeholder="http://localhost:11434"
+                class="input input-bordered"
+              />
+            </div>
+
+            <div class="form-control mb-4">
+              <label class="label"><span class="label-text">Model Name</span></label>
+              <input
+                type="text"
+                name="settings[model_name]"
+                value={@settings_form["model_name"]}
+                placeholder="e.g. qwen3:8b"
+                class="input input-bordered"
+              />
+            </div>
+
+            <%!-- RAM suggestion in settings too --%>
+            <div class="form-control mb-4">
+              <label class="label"><span class="label-text">RAM suggestion (optional)</span></label>
+              <div class="flex gap-2 items-center">
+                <input
+                  type="number"
+                  min="1"
+                  max="128"
+                  value={@ram_gb}
+                  phx-change="ram_change"
+                  name="ram_gb"
+                  placeholder="GB"
+                  class="input input-bordered input-sm w-24"
+                />
+                <%= if @model_suggestion do %>
+                  <span class="text-sm text-success">{@model_suggestion.model}</span>
+                <% end %>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+              <button type="button" phx-click="test_connection" class="btn btn-outline btn-sm" disabled={@testing_connection}>
+                <%= if @testing_connection do %>
+                  <span class="loading loading-spinner loading-xs"></span> Testing…
+                <% else %>
+                  Test Connection
+                <% end %>
+              </button>
+            </div>
+
+            <%= case @connection_status do %>
+              <% {:ok, models} -> %>
+                <div class="alert alert-success mt-3 text-sm">
+                  ✓ Connected! Available models: {Enum.join(models, ", ")}
+                </div>
+              <% {:error, reason} -> %>
+                <div class="alert alert-error mt-3 text-sm">
+                  ✗ {reason}
+                </div>
+              <% nil -> %>
+                <%= if @settings && @settings["setup_complete"] do %>
+                  <p class="text-xs text-success mt-2">✓ Previously connected on {@settings["last_tested"]}</p>
+                <% end %>
+            <% end %>
+          </.form>
+        </div>
+      </div>
+    <% end %>
+
+    <%!-- Main Checker Card --%>
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h2 class="card-title text-lg mb-2">Check Your Japanese</h2>
+
+        <%!-- Tone Selector --%>
+        <div class="mb-4">
+          <label class="label py-0 mb-1"><span class="label-text text-xs uppercase tracking-wide">Writing Tone</span></label>
+          <div class="join">
+            <button
+              phx-click="tone_change"
+              phx-value-tone="formal"
+              class={"btn btn-sm join-item #{if @tone == "formal", do: "btn-primary", else: "btn-outline"}"}
+            >
+              Formal 丁寧
+            </button>
+            <button
+              phx-click="tone_change"
+              phx-value-tone="casual"
+              class={"btn btn-sm join-item #{if @tone == "casual", do: "btn-primary", else: "btn-outline"}"}
+            >
+              Casual 普通
+            </button>
+            <button
+              phx-click="tone_change"
+              phx-value-tone="keigo"
+              class={"btn btn-sm join-item #{if @tone == "keigo", do: "btn-primary", else: "btn-outline"}"}
+            >
+              Keigo 敬語
+            </button>
+          </div>
+        </div>
+
+        <%!-- Input form --%>
+        <.form for={%{}} phx-submit="check">
+          <div class="form-control mb-3">
+            <label class="label"><span class="label-text">Japanese text</span></label>
+            <textarea
+              name="input"
+              rows="5"
+              placeholder="ここに日本語を入力してください…"
+              class="textarea textarea-bordered text-lg leading-relaxed resize-y"
+              disabled={@checking}
+            >{@input}</textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary w-full"
+            disabled={@checking or is_nil(@settings) or not (@settings && @settings["setup_complete"])}
+          >
+            <%= if @checking do %>
+              <span class="loading loading-spinner"></span> Checking…
+            <% else %>
+              Check Grammar → 文法チェック
+            <% end %>
+          </button>
+
+          <%= if is_nil(@settings) or not (@settings && @settings["setup_complete"]) do %>
+            <p class="text-xs text-base-content/50 text-center mt-2">Complete Ollama setup to enable grammar checking.</p>
+          <% end %>
+        </.form>
+
+        <%!-- Results --%>
+        <%= if @result do %>
+          <div class="divider">Results / 結果</div>
+
+          <%= if @result.no_errors do %>
+            <div class="alert alert-success">
+              <span>✓ No errors found! Your Japanese looks great.</span>
+            </div>
+          <% else %>
+            <%!-- Corrected text --%>
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-sm font-semibold">Corrected text</span>
+                <button
+                  id="copy-btn"
+                  onclick={"navigator.clipboard.writeText(#{Jason.encode!(@result.corrected)}).then(()=>{ let b=document.getElementById('copy-btn'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',2000) })"}
+                  class="btn btn-ghost btn-xs"
+                >
+                  Copy
+                </button>
+              </div>
+              <div class="bg-success/10 border border-success/30 rounded-lg p-3 text-lg leading-relaxed">
+                {@result.corrected}
+              </div>
+            </div>
+
+            <%!-- Corrections list --%>
+            <div>
+              <span class="text-sm font-semibold">Corrections ({length(@result.corrections)})</span>
+              <div class="mt-2 space-y-3">
+                <%= for correction <- @result.corrections do %>
+                  <div class="border border-base-300 rounded-lg p-3">
+                    <div class="flex items-start gap-2 mb-1">
+                      <span class={"badge badge-sm #{correction_badge_class(correction["type"])}"}>{correction["type"]}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-sm mb-2">
+                      <div>
+                        <span class="text-xs text-base-content/50">Before</span>
+                        <p class="bg-error/10 rounded px-2 py-1 line-through text-error">{correction["original"]}</p>
+                      </div>
+                      <div>
+                        <span class="text-xs text-base-content/50">After</span>
+                        <p class="bg-success/10 rounded px-2 py-1 text-success">{correction["fixed"]}</p>
+                      </div>
+                    </div>
+                    <p class="text-sm text-base-content/70 italic">{correction["reason"]}</p>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+  </main>
+</div>
