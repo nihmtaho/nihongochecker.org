@@ -15,29 +15,63 @@
   </header>
 
   <main class="container mx-auto max-w-3xl px-4 py-8">
-    <div class="flex items-center justify-between mb-4">
-      <span class="text-sm text-base-content/60">{length(@history)} record(s)</span>
-      <div class="join">
-        <button
-          phx-click="filter_tone"
-          phx-value-tone=""
-          class={"btn btn-xs join-item #{if @filter_tone == "", do: "btn-primary", else: "btn-outline"}"}
-        >All</button>
-        <button
-          phx-click="filter_tone"
-          phx-value-tone="formal"
-          class={"btn btn-xs join-item #{if @filter_tone == "formal", do: "btn-primary", else: "btn-outline"}"}
-        >Formal</button>
-        <button
-          phx-click="filter_tone"
-          phx-value-tone="casual"
-          class={"btn btn-xs join-item #{if @filter_tone == "casual", do: "btn-primary", else: "btn-outline"}"}
-        >Casual</button>
-        <button
-          phx-click="filter_tone"
-          phx-value-tone="keigo"
-          class={"btn btn-xs join-item #{if @filter_tone == "keigo", do: "btn-primary", else: "btn-outline"}"}
-        >Keigo</button>
+    <div class="flex flex-col gap-2 mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+        <span class="text-sm text-base-content/60 shrink-0">{length(@history)} record(s)</span>
+        <%!-- Tone filter --%>
+        <div class="flex flex-wrap gap-1">
+          <button phx-click="filter_tone" phx-value-tone=""
+            class={"btn btn-xs #{if @filter_tone == "", do: "btn-primary", else: "btn-outline"}"}
+          >All</button>
+          <button phx-click="filter_tone" phx-value-tone="email_keigo"
+            class={"btn btn-xs #{if @filter_tone == "email_keigo", do: "btn-primary", else: "btn-outline"}"}
+          >Email Keigo</button>
+          <button phx-click="filter_tone" phx-value-tone="polite"
+            class={"btn btn-xs #{if @filter_tone == "polite", do: "btn-primary", else: "btn-outline"}"}
+          >Polite</button>
+          <button phx-click="filter_tone" phx-value-tone="formal"
+            class={"btn btn-xs #{if @filter_tone == "formal", do: "btn-primary", else: "btn-outline"}"}
+          >Formal</button>
+          <button phx-click="filter_tone" phx-value-tone="casual"
+            class={"btn btn-xs #{if @filter_tone == "casual", do: "btn-primary", else: "btn-outline"}"}
+          >Casual</button>
+          <button phx-click="filter_tone" phx-value-tone="kansai"
+            class={"btn btn-xs #{if @filter_tone == "kansai", do: "btn-primary", else: "btn-outline"}"}
+          >Kansai</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <%!-- Model filter dropdown --%>
+        <%= if @models_in_history != [] do %>
+          <div class="flex items-center gap-1">
+            <span class="text-xs text-base-content/50">Model:</span>
+            <select
+              phx-change="filter_model"
+              name="model"
+              class="select select-bordered select-xs"
+            >
+              <option value="">All models</option>
+              <%= for model <- @models_in_history do %>
+                <option value={model} selected={@filter_model == model}>{model}</option>
+              <% end %>
+            </select>
+          </div>
+        <% end %>
+
+        <%!-- Date range filter --%>
+        <div class="flex items-center gap-1">
+          <span class="text-xs text-base-content/50">Period:</span>
+          <div class="flex gap-1">
+            <%= for {label, value} <- [{"All", ""}, {"Today", "today"}, {"7 days", "week"}, {"30 days", "month"}] do %>
+              <button
+                phx-click="filter_date"
+                phx-value-range={value}
+                class={"btn btn-xs #{if @filter_date == value, do: "btn-primary", else: "btn-outline"}"}
+              >{label}</button>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
 

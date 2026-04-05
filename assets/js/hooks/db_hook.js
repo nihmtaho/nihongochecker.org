@@ -55,6 +55,18 @@ const DbHook = {
 
         if (data.tone) records = records.filter(r => r.tone === data.tone);
         if (data.model) records = records.filter(r => r.model === data.model);
+        if (data.date_range) {
+          const now = new Date();
+          let cutoff;
+          if (data.date_range === 'today') {
+            cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          } else if (data.date_range === 'week') {
+            cutoff = new Date(now - 7 * 24 * 60 * 60 * 1000);
+          } else if (data.date_range === 'month') {
+            cutoff = new Date(now - 30 * 24 * 60 * 60 * 1000);
+          }
+          if (cutoff) records = records.filter(r => new Date(r.timestamp) >= cutoff);
+        }
         if (data.limit) records = records.slice(0, data.limit);
 
         this.pushEvent('db:history_loaded', { history: records });

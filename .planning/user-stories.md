@@ -209,9 +209,9 @@
 **so that** I can quickly spot what was corrected.
 
 **Acceptance Criteria:**
-- [ ] Changed words/characters highlighted in the corrected text view
-- [ ] Additions shown in green, removals shown in red (or strikethrough)
-- [ ] Works for both full-text diff and per-correction diff
+- [x] Changed words/characters highlighted in the corrected text view
+- [x] Additions shown in green, removals shown in red (or strikethrough)
+- [x] Works for both full-text diff and per-correction diff
 
 **Branch:** `feature/diff-highlight`
 
@@ -238,11 +238,11 @@
 **so that** I can check Japanese text from my phone.
 
 **Acceptance Criteria:**
-- [ ] All core features usable on screens 375px wide and above
-- [ ] Text input is touch-friendly
-- [ ] Tone selector is accessible on mobile
-- [ ] History page scrollable and readable on mobile
-- [ ] No horizontal overflow
+- [x] All core features usable on screens 375px wide and above
+- [x] Text input is touch-friendly
+- [x] Tone selector is accessible on mobile
+- [x] History page scrollable and readable on mobile
+- [x] No horizontal overflow
 
 **Branch:** `feature/responsive-ui`
 

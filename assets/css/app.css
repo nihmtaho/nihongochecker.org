@@ -103,3 +103,25 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+/* Inline diff highlighting (DiffHook) */
+mark.diff-add {
+  background: oklch(70% 0.14 182.503 / 0.25);
+  color: oklch(40% 0.1 182.503);
+  border-radius: 2px;
+  text-decoration: none;
+}
+del.diff-del {
+  background: oklch(58% 0.253 17.585 / 0.15);
+  color: oklch(45% 0.2 17.585);
+  border-radius: 2px;
+  text-decoration: line-through;
+}
+[data-theme=dark] mark.diff-add {
+  background: oklch(60% 0.118 184.704 / 0.25);
+  color: oklch(80% 0.1 182.503);
+}
+[data-theme=dark] del.diff-del {
+  background: oklch(58% 0.253 17.585 / 0.2);
+  color: oklch(78% 0.18 17.585);
+}
